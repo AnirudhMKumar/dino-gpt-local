@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dino Chat - Ollama Powered AI Assistant</title>
+    <meta name="description" content="A retro pixel-art chatbot powered by local Ollama models.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- CRT Scanline overlay -->
+    <div id="crt-overlay"></div>
+    <!-- Floating particles (JS driven) -->
+    <canvas id="particles-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1 class="pixel-font">DINO OS</h1>
+                <div class="status-indicator">
+                    <span id="connection-dot" class="dot disconnected"></span>
+                    <span id="connection-text">Disconnected</span>
+                </div>
+            </div>
+
+            <div class="model-selection">
+                <label for="model-select">Active Model</label>
+                <div class="select-wrapper">
+                    <select id="model-select" disabled>
+                        <option value="">Loading models...</option>
+                    </select>
+                    <!-- Loading skeleton for model select -->
+                    <div id="model-skeleton" class="skeleton-loader" style="display:none;">
+                        <div class="skeleton-bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Accordion -->
+            <details class="settings-accordion" id="settings-panel">
+                <summary class="settings-toggle">⚙ Settings</summary>
+                <div class="settings-body">
+                    <div class="settings-field">
+                        <label for="system-prompt-input">System Prompt</label>
+                        <textarea id="system-prompt-input" rows="3" placeholder="You are a helpful assistant..."></textarea>
+                    </div>
+                    <div class="settings-field">
+                        <label for="temperature-slider">Temperature: <span id="temp-value">0.7</span></label>
+                        <input type="range" id="temperature-slider" min="0" max="2" step="0.1" value="0.7">
+                    </div>
+                </div>
+            </details>
+
+            <button id="new-chat-btn" class="cyber-button">
+                <span>[+] New Chat</span>
+            </button>
+
+            <div class="chat-history">
+                <h3>History</h3>
+                <ul id="history-list">
+                    <!-- History items populated by JS -->
+                </ul>
+            </div>
+
+            <!-- Sidebar watermark -->
+            <div class="sidebar-watermark"></div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dino Avatar Area — larger hero section -->
+            <div class="avatar-container" id="avatar-container">
+                <div class="avatar-glow"></div>
+                <div class="avatar-frame" id="avatar-frame">
+                    <video id="dino-idle" class="avatar-media" src="assets/still_vid.mp4" loop muted playsinline preload="auto"></video>
+                    <video id="dino-talking" class="avatar-media" src="assets/talking_vid.mp4" loop muted playsinline preload="auto"></video>
+                    <img id="dino-error" class="avatar-media" src="assets/dino_fire.jpeg" alt="Error State">
+                    <img id="dino-fallback" class="avatar-media" src="assets/dino.jpeg" alt="Dino Idle Fallback">
+                </div>
+            </div>
+
+            <!-- Chat Area -->
+            <div class="chat-container">
+                <!-- Welcome screen (shown when no messages) -->
+                <div id="welcome-screen" class="welcome-screen">
+                    <h2 class="pixel-font welcome-title">Welcome, Commander</h2>
+                    <p class="welcome-subtitle">Select a model and start chatting with your local AI.</p>
+                    <div class="suggestion-chips" id="suggestion-chips">
+                        <button class="chip" data-prompt="Tell me a joke">🎭 Tell me a joke</button>
+                        <button class="chip" data-prompt="Explain quantum computing in simple terms">🔬 Explain quantum computing</button>
+                        <button class="chip" data-prompt="Write a short poem about dinosaurs">🦕 Poem about dinosaurs</button>
+                        <button class="chip" data-prompt="Help me debug my code">🐛 Debug my code</button>
+                    </div>
+                </div>
+
+                <!-- Chat messages -->
+                <div id="chat-messages" class="chat-messages" style="display:none;">
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-container">
+                    <form id="chat-form">
+                        <textarea id="chat-input" placeholder="Enter command sequence... (Shift+Enter for new line)" rows="1" disabled></textarea>
+                        <button type="button" id="stop-btn" class="cyber-button icon-btn stop-btn" style="display:none;" title="Stop generating">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                        </button>
+                        <button type="submit" id="send-btn" class="cyber-button icon-btn" disabled title="Send message">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M2.01 21L23 12L2.01 3L2 10L17 12L2 14L2.01 21Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="ollama-client.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
